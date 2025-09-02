@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit Color Match Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        header {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+            min-width: 120px;
+            text-align: center;
+            margin: 5px;
+        }
+        
+        .info-box span {
+            color: #ff7e5f;
+            font-size: 1.2rem;
+        }
+        
+        .game-area {
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .baskets {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .basket {
+            width: 140px;
+            height: 140px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s;
+            position: relative;
+        }
+        
+        .basket:hover {
+            transform: translateY(-5px);
+        }
+        
+        .basket-label {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 0 5px;
+            position: absolute;
+            bottom: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            width: 90%;
+        }
+        
+        .fruits-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+            min-height: 120px;
+        }
+        
+        .fruit {
+            font-size: 3rem;
+            cursor: grab;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        
+        .fruit:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        .fruit.dragging {
+            opacity: 0.6;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        #start-btn {
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        #start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to right, #ff758c 0%, #ff7eb3 100%);
+            color: white;
+        }
+        
+        #reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .level-up {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 50px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .level-up h2 {
+            font-size: 2.5rem;
+            color: #ff7e5f;
+            margin-bottom: 15px;
+        }
+        
+        .level-up p {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .instructions h3 {
+            color: #ff7e5f;
+            margin-bottom: 10px;
+        }
+        
+        .fruit-in-basket {
+            font-size: 2.5rem;
+            position: absolute;
+            top: 25px;
+        }
+        
+        .share-section {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .share-btn {
+            background: linear-gradient(to right, #4CAF50 0%, #8BC34A 100%);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        @media (max-width: 900px) {
+            .baskets {
+                gap: 10px;
+            }
+            
+            .basket {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .fruit {
+                font-size: 2.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .fruit-in-basket {
+                font-size: 2rem;
+                top: 20px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .basket {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .basket-label {
+                font-size: 0.8rem;
+            }
+            
+            .fruit {
+                font-size: 2rem;
+            }
+            
+            .info-box {
+                padding: 8px 15px;
+                min-width: 100px;
+                font-size: 0.9rem;
+            }
+            
+            .info-box span {
+                font-size: 1.1rem;
+            }
+            
+            .fruit-in-basket {
+                font-size: 1.8rem;
+                top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Fruit Color Match Game</h1>
+            <p>Match fruits to the correct colored basket! 🍎🍌🍊🍇🍈</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-box">Level: <span id="level">1</span></div>
+            <div class="info-box">Score: <span id="score">0</span></div>
+            <div class="info-box">Time: <span id="time">60</span>s</div>
+            <div class="info-box">Fruits: <span id="fruits-count">0</span></div>
+        </div>
+        
+        <div class="game-area">
+            <div class="instructions">
+                <h3>How to Play</h3>
+                <p>Drag and drop fruits into the basket with the matching color</p>
+            </div>
+            
+            <div class="baskets">
+                <div class="basket" id="red-basket" data-color="red" style="background-color: #ff6b6b;">
+                    <div class="basket-label">Red</div>
+                </div>
+                <div class="basket" id="yellow-basket" data-color="yellow" style="background-color: #ffd93d;">
+                    <div class="basket-label">Yellow</div>
+                </div>
+                <div class="basket" id="green-basket" data-color="green" style="background-color: #6bcb77;">
+                    <div class="basket-label">Green</div>
+                </div>
+                <div class="basket" id="orange-basket" data-color="orange" style="background-color: #ff9c6d;">
+                    <div class="basket-label">Orange</div>
+                </div>
+                <div class="basket" id="purple-basket" data-color="purple" style="background-color: #a683e9;">
+                    <div class="basket-label">Purple</div>
+                </div>
+                <div class="basket" id="blue-basket" data-color="blue" style="background-color: #6eb5ff;">
+                    <div class="basket-label">Blue</div>
+                </div>
+            </div>
+            
+            <div class="fruits-container" id="fruits-container">
+                <!-- Fruits will be generated here -->
+            </div>
+            
+            <div class="controls">
+                <button id="start-btn">Start Game</button>
+                <button id="reset-btn">Reset Game</button>
+            </div>
+        </div>
+        
+        <div class="share-section">
+            <button class="share-btn" id="share-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.499 2.499 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5"/>
+                </svg>
+                Share Game
+            </button>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="level-up" id="level-up">
+        <h2>Level Complete!</h2>
+        <p>Congratulations! You've reached level <span id="next-level">2</span></p>
+        <button id="next-level-btn">Continue</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game elements
+            const startBtn = document.getElementById('start-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const fruitsContainer = document.getElementById('fruits-container');
+            const scoreElement = document.getElementById('score');
+            const timeElement = document.getElementById('time');
+            const levelElement = document.getElementById('level');
+            const fruitsCountElement = document.getElementById('fruits-count');
+            const levelUpScreen = document.getElementById('level-up');
+            const overlay = document.getElementById('overlay');
+            const nextLevelBtn = document.getElementById('next-level-btn');
+            const nextLevelSpan = document.getElementById('next-level');
+            const shareBtn = document.getElementById('share-btn');
+            
+            // Game state
+            let score = 0;
+            let level = 1;
+            let timeLeft = 60;
+            let gameInterval;
+            let isGameRunning = false;
+            let fruits = [];
+            let draggedFruit = null;
+            
+            // Enhanced fruit data with more colors
+            const fruitData = [
+                // Red fruits
+                { emoji: "🍎", color: "red" },
+                { emoji: "🍓", color: "red" },
+                { emoji: "🍒", color: "red" },
+                { emoji: "🍅", color: "red" },
+                
+                // Yellow fruits
+                { emoji: "🍌", color: "yellow" },
+                { emoji: "🍋", color: "yellow" },
+                { emoji: "🍍", color: "yellow" },
+                
+                // Green fruits
+                { emoji: "🍏", color: "green" },
+                { emoji: "🥝", color: "green" },
+                { emoji: "🍐", color: "green" },
+                { emoji: "🥑", color: "green" },
+                
+                // Orange fruits
+                { emoji: "🍊", color: "orange" },
+                { emoji: "🥭", color: "orange" },
+                { emoji: "🍑", color: "orange" },
+                { emoji: "🥕", color: "orange" },
+                
+                // Purple fruits
+                { emoji: "🍇", color: "purple" },
+                { emoji: "🍆", color: "purple" },
+                { emoji: "🫐", color: "purple" },
+                
+                // Blue fruits
+                { emoji: "🔵", color: "blue" },
+                { emoji: "💙", color: "blue" },
+            ];
+            
+            // Initialize game
+            function initGame() {
+                generateFruits();
+                setupEventListeners();
+            }
+            
+            // Generate fruits based on current level
+            function generateFruits() {
+                fruitsContainer.innerHTML = '';
+                fruits = [];
+                
+                // Increase number of fruits with each level
+                const fruitCount = 6 + Math.floor(level / 2);
+                
+                for (let i = 0; i < fruitCount; i++) {
+                    const randomFruit = fruitData[Math.floor(Math.random() * fruitData.length)];
+                    fruits.push(randomFruit);
+                    
+                    const fruitElement = document.createElement('div');
+                    fruitElement.className = 'fruit';
+                    fruitElement.textContent = randomFruit.emoji;
+                    fruitElement.dataset.color = randomFruit.color;
+                    fruitElement.draggable = true;
+                    
+                    // Add drag event listeners
+                    fruitElement.addEventListener('dragstart', function(e) {
+                        draggedFruit = this;
+                        e.dataTransfer.setData('text/plain', randomFruit.color);
+                        e.dataTransfer.effectAllowed = 'move';
+                        this.classList.add('dragging');
+                    });
+                    
+                    fruitElement.addEventListener('dragend', function() {
+                        this.classList.remove('dragging');
+                        draggedFruit = null;
+                    });
+                    
+                    fruitsContainer.appendChild(fruitElement);
+                }
+                
+                fruitsCountElement.textContent = fruitCount;
+            }
+            
+            // Set up event listeners
+            function setupEventListeners() {
+                // Start button
+                startBtn.addEventListener('click', startGame);
+                
+                // Reset button
+                resetBtn.addEventListener('click', resetGame);
+                
+                // Next level button
+                nextLevelBtn.addEventListener('click', startNextLevel);
+                
+                // Share button
+                shareBtn.addEventListener('click', shareGame);
+                
+                // Basket drop zones
+                const baskets = document.querySelectorAll('.basket');
+                baskets.forEach(basket => {
+                    basket.addEventListener('dragover', function(e) {
+                        e.preventDefault();
+                        // Visual feedback for valid drop target
+                        this.style.boxShadow = '0 0 15px 5px rgba(0, 200, 0, 0.7)';
+                    });
+                    
+                    basket.addEventListener('dragleave', function() {
+                        // Reset visual feedback
+                        this.style.boxShadow = '0 6px 12px rgba(0, 0, 0, 0.15)';
+                    });
+                    
+                    basket.addEventListener('drop', function(e) {
+                        e.preventDefault();
+                        if (!isGameRunning || !draggedFruit) return;
+                        
+                        // Reset visual feedback
+                        this.style.boxShadow = '0 6px 12px rgba(0, 0, 0, 0.15)';
+                        
+                        const color = e.dataTransfer.getData('text/plain');
+                        const basketColor = this.dataset.color;
+                        
+                        if (color === basketColor) {
+                            // Correct match
+                            score += 10 * level;
+                            scoreElement.textContent = score;
+                            
+                            // Remove the dragged fruit from the container
+                            draggedFruit.remove();
+                            
+                            // Add fruit to basket
+                            const fruitInBasket = document.createElement('div');
+                            fruitInBasket.className = 'fruit-in-basket';
+                            fruitInBasket.textContent = draggedFruit.textContent;
+                            this.appendChild(fruitInBasket);
+                            
+                            // Update fruits count
+                            const remainingFruits = document.querySelectorAll('.fruit').length;
+                            fruitsCountElement.textContent = remainingFruits;
+                            
+                            // Check if all fruits are matched
+                            checkLevelCompletion();
+                        }
+                    });
+                });
+            }
+            
+            // Start the game
+            function startGame() {
+                if (isGameRunning) return;
+                
+                isGameRunning = true;
+                startBtn.textContent = 'Pause';
+                startBtn.removeEventListener('click', startGame);
+                startBtn.addEventListener('click', pauseGame);
+                
+                // Start timer
+                gameInterval = setInterval(function() {
+                    timeLeft--;
+                    timeElement.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        endGame();
+                    }
+                }, 1000);
+            }
+            
+            // Pause the game
+            function pauseGame() {
+                if (!isGameRunning) return;
+                
+                isGameRunning = false;
+                clearInterval(gameInterval);
+                startBtn.textContent = 'Resume';
+                startBtn.removeEventListener('click', pauseGame);
+                startBtn.addEventListener('click', startGame);
+            }
+            
+            // Reset the game
+            function resetGame() {
+                clearInterval(gameInterval);
+                score = 0;
+                level = 1;
+                timeLeft = 60;
+                
+                scoreElement.textContent = score;
+                levelElement.textContent = level;
+                timeElement.textContent = timeLeft;
+                
+                isGameRunning = false;
+                startBtn.textContent = 'Start Game';
+                startBtn.removeEventListener('click', pauseGame);
+                startBtn.addEventListener('click', startGame);
+                
+                // Clear fruits from baskets
+                document.querySelectorAll('.fruit-in-basket').forEach(fruit => fruit.remove());
+                
+                generateFruits();
+            }
+            
+            // Check if level is completed
+            function checkLevelCompletion() {
+                const remainingFruits = document.querySelectorAll('.fruit');
+                if (remainingFruits.length === 0) {
+                    // Level completed
+                    clearInterval(gameInterval);
+                    isGameRunning = false;
+                    
+                    // Show level up screen
+                    nextLevelSpan.textContent = level + 1;
+                    levelUpScreen.style.display = 'block';
+                    overlay.style.display = 'block';
+                }
+            }
+            
+            // Start next level
+            function startNextLevel() {
+                level++;
+                levelElement.textContent = level;
+                
+                // Decrease time with each level but set a minimum
+                timeLeft = Math.max(30, 70 - (level * 6));
+                timeElement.textContent = timeLeft;
+                
+                // Hide level up screen
+                levelUpScreen.style.display = 'none';
+                overlay.style.display = 'none';
+                
+                // Clear fruits from baskets
+                document.querySelectorAll('.fruit-in-basket').forEach(fruit => fruit.remove());
+                
+                // Generate new fruits for the next level
+                generateFruits();
+                
+                // Start the next level
+                startGame();
+            }
+            
+            // End the game
+            function endGame() {
+                clearInterval(gameInterval);
+                isGameRunning = false;
+                alert(`Game Over! Your final score is ${score}`);
+                resetGame();
+            }
+            
+            // Share the game
+            function shareGame() {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Fruit Color Match Game',
+                        text: 'Check out this fun fruit matching game!',
+                        url: window.location.href
+                    })
+                    .catch(error => {
+                        console.log('Error sharing:', error);
+                        copyToClipboard();
+                    });
+                } else {
+                    copyToClipboard();
+                }
+            }
+            
+            // Copy game URL to clipboard
+            function copyToClipboard() {
+                const tempInput = document.createElement('input');
+                tempInput.value = window.location.href;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                
+                alert('Game link copied to clipboard! Share it with your friends.');
+            }
+            
+            // Initialize the game
+            initGame();
+        });
+    </script>
+</body>
+</html>
